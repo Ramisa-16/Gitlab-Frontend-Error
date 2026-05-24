@@ -1,7 +1,20 @@
 import { Bot, Clock } from "lucide-react";
 import { statusTone } from "./ScoreCard";
 
+const firstValue = (source, keys) => {
+  if (!source || typeof source !== "object") return undefined;
+  for (const key of keys) {
+    if (source[key] !== undefined && source[key] !== null) return source[key];
+  }
+  return undefined;
+};
+
 export default function AgentStatusCard({ agent }) {
+  const status = firstValue(agent, ["status", "agent_status", "state", "result"]) || "unknown";
+  const lastRun = firstValue(agent, ["last_run_at", "last_run", "completed_at", "finished_at", "timestamp", "created_at"]);
+  const agentName = firstValue(agent, ["agent_name", "agent", "name", "type"]) || "agent";
+  const projectName = agent.project_name || (agent.project && agent.project.name) || "Pipeline project";
+
   return (
     <div className="rounded-lg border border-slate-200 bg-white p-4">
       <div className="flex items-start justify-between gap-3">
@@ -11,20 +24,18 @@ export default function AgentStatusCard({ agent }) {
           </span>
           <div>
             <p className="font-semibold capitalize text-slate-950">
-              {String(agent.agent_name || "agent").replace(/_/g, " ")}
+              {String(agentName).replace(/_/g, " ")}
             </p>
-            <p className="mt-1 text-xs text-slate-500">
-              {agent.project_name || agent.project?.name || "Pipeline project"}
-            </p>
+            <p className="mt-1 text-xs text-slate-500">{projectName}</p>
           </div>
         </div>
-        <span className={`status-pill ${statusTone(agent.status)}`}>
-          {agent.status || "unknown"}
+        <span className={`status-pill ${statusTone(status)}`}>
+          {String(status).toUpperCase()}
         </span>
       </div>
       <div className="mt-4 flex items-center gap-2 text-xs text-slate-500">
         <Clock size={14} />
-        {agent.last_run_at ? new Date(agent.last_run_at).toLocaleString() : "No run recorded"}
+        {lastRun ? new Date(lastRun).toLocaleString() : "No run recorded"}
       </div>
     </div>
   );

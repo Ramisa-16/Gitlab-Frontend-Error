@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import LoadingSpinner from "../components/LoadingSpinner";
 import { statusTone } from "../components/ScoreCard";
-import { api, optionalList, projectLabel } from "../services/api";
+import { api, getRowProjectId, optionalList, projectLabel } from "../services/api";
 
 export default function PipelineHistory() {
   const [runs, setRuns] = useState([]);
@@ -30,7 +30,7 @@ export default function PipelineHistory() {
   const projectMap = useMemo(() => new Map(projects.map((project) => [String(project.id), project])), [projects]);
   const filteredRuns = useMemo(() => {
     return runs
-      .filter((run) => projectFilter === "all" || String(run.project?.id || run.project) === projectFilter)
+      .filter((run) => projectFilter === "all" || String(getRowProjectId(run)) === projectFilter)
       .sort((a, b) => {
         const left = new Date(a.started_at || 0).getTime();
         const right = new Date(b.started_at || 0).getTime();
@@ -91,7 +91,7 @@ export default function PipelineHistory() {
             </thead>
             <tbody>
               {filteredRuns.map((run) => {
-                const project = projectMap.get(String(run.project?.id || run.project)) || run.project;
+                const project = projectMap.get(String(getRowProjectId(run))) || run.project;
                 return (
                   <tr key={run.id}>
                     <td className="table-cell font-medium text-slate-900">{projectLabel(project)}</td>

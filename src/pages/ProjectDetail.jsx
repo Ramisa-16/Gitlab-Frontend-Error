@@ -5,7 +5,7 @@ import AgentStatusCard from "../components/AgentStatusCard";
 import LoadingSpinner from "../components/LoadingSpinner";
 import ScoreCard, { scoreTone, statusTone } from "../components/ScoreCard";
 import WorkflowFeed from "../components/WorkflowFeed";
-import { api, optionalList } from "../services/api";
+import { api, getRowProjectId, optionalList } from "../services/api";
 
 export default function ProjectDetail() {
   const { projectId } = useParams();
@@ -27,9 +27,9 @@ export default function ProjectDetail() {
       .then(([projectRow, runRows, agentRows, scoreRows]) => {
         if (!mounted) return;
         setProject(projectRow);
-        setRuns((runRows || []).filter((run) => String(run.project?.id || run.project) === String(projectId)));
-        setAgents((agentRows || []).filter((agent) => String(agent.project?.id || agent.project) === String(projectId)));
-        setScores((scoreRows || []).find((score) => String(score.project?.id || score.project) === String(projectId)) || null);
+        setRuns((runRows || []).filter((run) => String(getRowProjectId(run)) === String(projectId)));
+        setAgents((agentRows || []).filter((agent) => String(getRowProjectId(agent)) === String(projectId)));
+        setScores((scoreRows || []).find((score) => String(getRowProjectId(score)) === String(projectId)) || null);
       })
       .catch((err) => mounted && setError(err.message))
       .finally(() => mounted && setLoading(false));
